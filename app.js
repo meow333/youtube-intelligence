@@ -198,7 +198,7 @@ async function loadLibrary() {
 function updateContinuation(run) {
   continuation = run;
   $('more').hidden = !run?.next;
-  if (run?.next) $('more').textContent = 'Next 50 · ' + run.keyword.slice(0,32);
+  if (run?.next) $('more').querySelector('span').textContent = 'Next 50 · ' + run.keyword.slice(0,32);
 }
 async function discover(token = '') {
   if (busy) return;
@@ -207,6 +207,8 @@ async function discover(token = '') {
   const category = $('category').value.trim() || keywords.find(x => normalize(x.keyword) === normalize(keyword))?.category || 'General';
   if (!keyword || !date) return message('Enter a keyword and a start date.', true);
   busy = true;
+  const action = token ? $('more') : $('go');
+  action.setAttribute('aria-busy', 'true');
   for (const el of [...$('discover').elements, $('more')]) el.disabled = true;
   message('Looking up videos and channel profiles for “' + keyword + '”…');
   try {
@@ -234,6 +236,7 @@ async function discover(token = '') {
     report(error);
   } finally {
     busy = false;
+    action.removeAttribute('aria-busy');
     for (const el of [...$('discover').elements, $('more')]) el.disabled = false;
   }
 }

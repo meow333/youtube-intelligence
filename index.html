@@ -23,10 +23,10 @@
     </label>
     <label>Category<input id="category" list="categories" maxlength="80" placeholder="General"><datalist id="categories"></datalist></label>
     <label>Published since (UTC)<input id="since" type="date" required value="2026-10-01"></label>
-    <button class="primary" id="go">Search YouTube</button>
+    <button class="primary search-action" id="go"><span>Search YouTube</span><span class="loading">Searching…</span></button>
   </form>
   <div id="feedback" class="flex"><span role="status" id="message">Search a topic to save up to 50 videos per page in this browser.</span>
-    <button id="more" hidden>Load next 50</button></div>
+    <button id="more" class="search-action" hidden><span>Load next 50</span><span class="loading">Loading…</span></button></div>
   <nav class="flex">
     <button data-tab="videos">Videos <span></span></button>
     <button data-tab="channels">Channels <span></span></button>

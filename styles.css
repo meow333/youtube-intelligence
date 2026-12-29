@@ -30,6 +30,17 @@ label input,label select{margin-top:6px;color:#141a25}
 #discover input,#go{height:44px;font-size:14px}
 #go,.primary,a.action{background:var(--accent);border:0;color:#fff;padding:0 23px}
 #go:hover,.primary:hover,a.action:hover{background:#b12030}
+.search-action{display:grid;place-items:center}
+.search-action span{grid-area:1/1;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.search-action .loading{display:flex;align-items:center;gap:8px;visibility:hidden}
+.search-action[aria-busy=true]{opacity:1;cursor:progress}
+.search-action[aria-busy=true] span:first-child{visibility:hidden}
+.search-action[aria-busy=true] .loading{visibility:visible}
+.search-action[aria-busy=true] .loading::before{content:"";width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ .search-action[aria-busy=true] .loading::before{animation:spin .75s linear infinite}
+}
+@keyframes spin{to{transform:rotate(1turn)}}
 #feedback{min-height:50px;color:var(--muted);font-size:13px;justify-content:space-between}
 #message.error{color:var(--accent)}
 #more{min-height:30px}
