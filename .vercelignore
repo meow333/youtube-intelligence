@@ -1,0 +1,4 @@
+.env*
+keyword.csv
+initial-results.json
+*.tmp

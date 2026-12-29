@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Topic Researcher • Omnibuz</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:,">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="shell flex">
+  <div class="brand"><span class="mark"></span>Topic Researcher</div>
+  <span class="platform">YouTube</span>
+  <div class="spacer"></div><span id="connection">Connecting…</span>
+  <button id="fullscreen" hidden>Full screen</button>
+</div></header>
+<main class="shell">
+  <form id="discover" class="card">
+    <label id="searchLabel">Search YouTube
+      <input id="query" type="search" list="suggestions" required maxlength="200" placeholder="Try “health business ideas”">
+      <datalist id="suggestions"></datalist>
+    </label>
+    <label>Category<input id="category" list="categories" maxlength="80" placeholder="General"><datalist id="categories"></datalist></label>
+    <label>Published since (UTC)<input id="since" type="date" required value="2026-10-01"></label>
+    <button class="primary" id="go">Search YouTube</button>
+  </form>
+  <div id="feedback" class="flex"><span role="status" id="message">Search a topic to save up to 50 videos per page in this browser.</span>
+    <button id="more" hidden>Load next 50</button></div>
+  <nav class="flex">
+    <button data-tab="videos">Videos <span></span></button>
+    <button data-tab="channels">Channels <span></span></button>
+    <button data-tab="keywords">Keywords <span></span></button>
+    <div class="spacer"></div><button id="export">↓ Export CSV</button>
+  </nav>
+  <div class="layout">
+    <aside class="card" id="filters">
+      <div class="flex"><h2>Filters</h2><button class="link" id="clear">Clear all</button></div>
+      <label>Keyword<select id="keyword"></select></label>
+      <label>Category<select id="group"></select></label>
+      <div class="section">Channel</div>
+      <label>Joined since (UTC)<input type="date" id="joinedMin" value="2026-10-01"></label>
+      <label>Joined through<input type="date" id="joinedMax"></label>
+      <label>Channel ID<input type="search" id="owner" placeholder="Any channel"></label>
+      <label>Country<select id="country"></select></label>
+      <div id="channelRanges"></div>
+      <div class="section">Video</div>
+      <label>Published since (UTC)<input id="publishedMin" type="date"></label>
+      <label>Published through<input id="publishedMax" type="date"></label>
+      <div id="videoRanges"></div>
+    </aside>
+    <section class="results">
+      <div class="flex toolbar">
+        <input type="search" id="find" aria-label="Search saved results" placeholder="Search saved titles, channels, descriptions or IDs">
+        <button id="filterToggle" aria-controls="filters" aria-expanded="false">Filters</button><div class="spacer"></div>
+        <label class="sort">Sort by <select id="sort" aria-label="Sort results"></select></label>
+        <button id="direction" title="Reverse sort order">↓</button>
+      </div>
+      <div id="summary" class="flex"><strong id="count"></strong><button id="scope" class="chip"></button><button class="link" id="reset" hidden>Reset view</button></div>
+      <div class="card tablebox"><div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+        <section id="empty"><h2></h2><p></p><button id="emptyAction"></button></section>
+        <div id="pager" class="flex"><span id="range"></span><div class="spacer"></div><button id="previous">Previous</button><button id="next">Next</button></div>
+      </div>
+      <div id="notes">Counts reflect the last fetch. A dash indicates unavailable data. Select a row for details.</div>
+    </section>
+  </div>
+</main>
+<dialog id="details"><form method="dialog"><button aria-label="Close details">×</button></form><div id="info"></div></dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.tmp
+node_modules/
+initial-results.json
+keyword.csv
+.vercel/
+dist/
+.DS_Store
