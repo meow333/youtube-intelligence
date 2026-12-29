@@ -1,3 +1,5 @@
+import { compileQuery } from './query.js';
+
 export function fail(message, status = 400) {
   throw Object.assign(new Error(message), { status });
 }
@@ -28,7 +30,7 @@ async function youtube(key, resource, params) {
 }
 
 export async function search(body, key) {
-  const q = clean(body.keyword);
+  const { q, matches } = compileQuery(clean(body.keyword));
   const date = clean(body.date, 10);
   const pageToken = clean(body.token || '', 2048);
   const publishedAfter = date + 'T00:00:00Z';
@@ -47,10 +49,14 @@ export async function search(body, key) {
   const details = new Map(videos.items?.map(v => [v.id, v]));
   const profiles = new Map(channels.items?.map(c => [c.id, c]));
   // Retain search hits even if an item became unavailable between requests.
+  const candidates = hits.map(({ id, snippet }) => details.get(id.videoId) || { id: id.videoId, snippet, partial: true });
+  const selected = matches ? candidates.filter(matches) : candidates;
+  const selectedOwners = [...new Set(selected.map(video => video.snippet.channelId))];
   return {
     time: new Date().toISOString(), next: page.nextPageToken || '',
-    videos: hits.map(({ id, snippet }) => details.get(id.videoId) || { id: id.videoId, snippet, partial: true }),
-    channels: owners.map(id => profiles.get(id) || {
+    ...(matches && { checked: candidates.length }),
+    videos: selected,
+    channels: selectedOwners.map(id => profiles.get(id) || {
       id, snippet: { title: hits.find(item => item.snippet.channelId === id).snippet.channelTitle }, partial: true
     })
   };

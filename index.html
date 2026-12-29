@@ -17,13 +17,19 @@
 </div></header>
 <main class="shell">
   <form id="discover" class="card">
-    <label id="searchLabel">Search YouTube
-      <input id="query" type="search" list="suggestions" required maxlength="200" placeholder="Try “health business ideas”">
+    <div id="searchLabel">
+      <div class="query-tools">
+        <label for="query">Search YouTube</label>
+        <button type="button" data-operator="AND" title="Require both terms">AND</button>
+        <button type="button" data-operator="OR" title="Match either term">OR</button>
+      </div>
+      <input id="query" type="search" list="suggestions" required maxlength="200" aria-describedby="queryHint" placeholder="Try (SEO OR GEO) AND startups">
       <datalist id="suggestions"></datalist>
-    </label>
+    </div>
     <label>Category<input id="category" list="categories" maxlength="80" placeholder="General"><datalist id="categories"></datalist></label>
     <label>Published since (UTC)<input id="since" type="date" required value="2026-10-01"></label>
     <button class="primary search-action" id="go"><span>Search YouTube</span><span class="loading">Searching…</span></button>
+    <div id="queryHint">Use <b>AND</b> for both terms or <b>OR</b> for either. Group with parentheses and quote exact phrases, like <strong>("weight loss" OR GLP-1) AND clinics</strong>. These searches check video titles, descriptions and tags.</div>
   </form>
   <div id="feedback" class="flex"><span role="status" id="message">Search a topic to save up to 50 videos per page in this browser.</span>
     <button id="more" class="search-action" hidden><span>Load next 50</span><span class="loading">Loading…</span></button></div>

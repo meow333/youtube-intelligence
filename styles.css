@@ -28,6 +28,12 @@ label input,label select{margin-top:6px;color:#141a25}
 .card{border:1px solid var(--border);border-radius:14px;background:white;box-shadow:0 2px 3px #182e4a04}
 #discover{display:grid;grid-template-columns:minmax(220px,1fr) minmax(140px,20%) 185px auto;gap:16px;align-items:end;padding:20px 22px}
 #discover input,#go{height:44px;font-size:14px}
+.query-tools{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.query-tools label{margin-right:auto}
+.query-tools button{min-height:23px;padding:0 8px;font-size:11px;color:#414756;border-radius:5px}
+.query-tools button:hover:not(:disabled){background:var(--soft);color:var(--accent)}
+#queryHint{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:-3px}
+#queryHint strong{color:#414756;font-weight:550}
 #go,.primary,a.action{background:var(--accent);border:0;color:#fff;padding:0 23px}
 #go:hover,.primary:hover,a.action:hover{background:#b12030}
 .search-action{display:grid;place-items:center}

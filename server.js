@@ -1,3 +1,4 @@
+import { keywordKey } from './query.js';
 import { clean, fail, search } from './youtube.js';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
@@ -13,6 +14,7 @@ const address = host + ':' + port;
 const columns = ['keyword', 'category', 'first_tracked_utc', 'last_searched_utc', 'last_page_videos', 'last_page_channels'];
 const staticFiles = new Map([
   ['/', ['index.html', 'text/html']], ['/app.js', ['app.js', 'text/javascript']],
+  ['/query.js', ['query.js', 'text/javascript']],
   ['/styles.css', ['styles.css', 'text/css']], ['/keyword.csv', ['keyword.csv', 'text/csv']]
 ]);
 
@@ -52,7 +54,7 @@ function track(body) {
     fail('Invalid keyword record.');
   }
   const time = date.toISOString();
-  let row = rows.find(r => r.keyword.trim().toLowerCase() === keyword.toLowerCase());
+  let row = rows.find(r => keywordKey(r.keyword) === keywordKey(keyword));
   if (!row) {
     row = { keyword };
     rows.push(row);

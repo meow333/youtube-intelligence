@@ -1,3 +1,5 @@
+import { keywordKey } from './query.js';
+
 const $ = id => document.getElementById(id);
 const tabs = [...document.querySelectorAll('[data-tab]')];
 const defaultDate = '2026-10-01';
@@ -138,13 +140,13 @@ async function loadLibrary() {
   const tx = db.transaction(['videos','channels','runs']);
   const [clips, profiles, history] = await Promise.all(['videos','channels','runs'].map(n => request(tx.objectStore(n).getAll())));
   runs = history.sort((a,b) => a.time.localeCompare(b.time));
-  const dictionary = new Map(taxonomy.map(row => [normalize(row.keyword), {
+  const dictionary = new Map(taxonomy.map(row => [keywordKey(row.keyword), {
     keyword: row.keyword.trim(), category: row.category || 'General', last: row.last_searched_utc,
     searches: 0, pages: 0, videoIds: new Set(), channelIds: new Set()
   }]));
   const terms = new Map();
   for (const run of runs) {
-    const key = normalize(run.keyword);
+    const key = keywordKey(run.keyword);
     if (!dictionary.has(key)) dictionary.set(key, {
       keyword: run.keyword, category: run.category || 'General', searches: 0, pages: 0, videoIds: new Set(), channelIds: new Set()
     });
@@ -182,7 +184,7 @@ async function loadLibrary() {
       ...byId.get(s.channelId), owner: s.channelId, raw, id: raw.id, title: s.title, published: s.publishedAt,
       views: metric(stats.viewCount), likes: metric(stats.likeCount), comments: metric(stats.commentCount),
       length: duration(raw.contentDetails?.duration), updated: raw.updated, names, terms: names.join(', '),
-      groups: names.map(n => dictionary.get(normalize(n)).category)
+      groups: names.map(n => dictionary.get(keywordKey(n)).category)
     };
   });
   keywords = [...dictionary.values()].map(k => ({ ...k, found: k.videoIds.size, creators: k.channelIds.size,
@@ -204,7 +206,7 @@ async function discover(token = '') {
   if (busy) return;
   const keyword = $('query').value.trim();
   const date = $('since').value;
-  const category = $('category').value.trim() || keywords.find(x => normalize(x.keyword) === normalize(keyword))?.category || 'General';
+  const category = $('category').value.trim() || keywords.find(x => keywordKey(x.keyword) === keywordKey(keyword))?.category || 'General';
   if (!keyword || !date) return message('Enter a keyword and a start date.', true);
   busy = true;
   const action = token ? $('more') : $('go');
@@ -222,15 +224,18 @@ async function discover(token = '') {
     }
     await loadLibrary();
     resetFilters(false);
-    $('keyword').value = keywords.find(k => normalize(k.keyword) === normalize(keyword)).keyword;
+    $('keyword').value = keywords.find(k => keywordKey(k.keyword) === keywordKey(keyword)).keyword;
     $('joinedMin').value = defaultDate;
     $('publishedMin').value = date;
     $('category').value = category;
     switchTab('videos');
     updateContinuation(run);
     const recent = result.channels.filter(c => c.snippet.publishedAt?.slice(0,10) >= defaultDate).length;
-    message('Saved ' + run.videoIds.length + ' videos · ' + run.channelIds.length + ' channels · ' + recent +
-      ' joined since Oct 1, 2026 on this page. Showing saved matches for “' + keyword + '”.' + warning, !!warning);
+    const checked = result.checked == null ? '' : 'Checked ' + result.checked + ' videos. ';
+    const summary = run.videoIds.length ? 'Saved ' + run.videoIds.length + ' videos · ' + run.channelIds.length +
+      ' channels · ' + recent + ' joined since Oct 1, 2026 on this page. Showing saved matches for “' + keyword + '”.' :
+      'No matches on this page. ' + (run.next ? 'Try the next 50 or broaden your search.' : 'Try a broader search.');
+    message(checked + summary + warning, !!warning);
     refresh.postMessage('updated');
   } catch (error) {
     report(error);
@@ -394,8 +399,9 @@ function render(index = 0) {
   $('next').disabled = start + pageSize >= filtered.length;
   $('range').textContent = (start+1) + '–' + (start+segment.length) + ' of ' + number.format(filtered.length);
   const saved = isKeyword ? keywords.length : videos.length;
-  $('empty').querySelector('h2').textContent = saved ? 'No matches in this view' : 'Start with a YouTube topic';
+  $('empty').querySelector('h2').textContent = saved || runs.length ? 'No matches in this view' : 'Start with a YouTube topic';
   $('empty').querySelector('p').textContent = saved ? 'Clear your filters to see all saved results, including older channels.' :
+    runs.length ? 'Try fewer keywords or use OR to include more videos.' :
     'Enter a keyword above. Videos and channel profiles will be saved here for future searches.';
   $('emptyAction').textContent = saved ? 'Show all saved ' + tab : 'Enter a keyword';
   $('emptyAction').onclick = () => saved ? resetFilters() : $('query').focus();
@@ -461,7 +467,7 @@ function showDetails(row) {
   const info = $('info');
   info.replaceChildren();
   if (tab === 'keywords') {
-    const history = runs.filter(r => normalize(r.keyword) === normalize(row.keyword)).reverse();
+    const history = runs.filter(r => keywordKey(r.keyword) === keywordKey(row.keyword)).reverse();
     info.append(element('h2',row.keyword));
     facts(info,row,columns.keywords.slice(1));
     info.append(button('View saved videos', () => selectKeyword(row,history[0]),'primary'));
@@ -586,9 +592,24 @@ async function init() {
     updateContinuation(latest);
     if (!$('message').classList.contains('error')) message('Showing your saved library. Last search was “' + latest.keyword + '”.');
   }
+  for (const button of document.querySelectorAll('[data-operator]')) {
+    button.onclick = () => {
+      const field = $('query');
+      const left = field.value.slice(0, field.selectionStart).trimEnd();
+      const right = field.value.slice(field.selectionEnd).trimStart();
+      field.focus();
+      if (!left) return message('Type a keyword first, then choose AND or OR.', true);
+      const prefix = left + ' ' + button.dataset.operator + ' ';
+      if (prefix.length + right.length > field.maxLength) return message('Use at most 200 characters.', true);
+      field.value = prefix + right;
+      field.setSelectionRange(prefix.length, prefix.length);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      message('Combined searches check up to 50 videos per page.');
+    };
+  }
   $('discover').onsubmit = e => { e.preventDefault(); discover(); };
   $('query').oninput = () => {
-    $('category').value = keywords.find(k => normalize(k.keyword) === normalize($('query').value))?.category || '';
+    $('category').value = keywords.find(k => keywordKey(k.keyword) === keywordKey($('query').value))?.category || '';
   };
   $('discover').oninput = () => updateContinuation(null);
   $('more').onclick = () => { if (continuation?.next) discover(continuation.next); };
